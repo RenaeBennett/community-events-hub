@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Events Hub · Portfolio demo</title>
+<style>
+  :root {
+    --ink: #1B2430; --muted: #52606D; --line: #E1E6EC; --bg: #F4F6F8; --card: #FFFFFF;
+    --brand: #1F4E5F; --brand-2: #3C7A89; --good: #1E6B52; --good-bg: #E3F2EC;
+    --info: #1D4F91; --info-bg: #E5EEF9; --warn: #8A3B12; --warn-bg: #FCEDE4; --note-bg: #FFF4D6; --note: #6B4E00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.45; }
+  a { color: var(--brand); }
+  header { background: var(--brand); color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  header .title { font-size: 18px; font-weight: 700; }
+  header .sub { font-size: 13px; color: #D3E4EA; }
+  header nav { display: flex; flex-wrap: wrap; gap: 4px; }
+  header nav a { color: #EAF3F6; text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+  header nav a:hover, header nav a:focus-visible { background: rgba(255,255,255,.15); }
+  .user { text-align: right; font-size: 13px; color: #D3E4EA; }
+  .user strong { display: block; color: #fff; font-size: 14px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .pill.note { background: var(--note-bg); color: var(--note); }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.info { background: var(--info-bg); color: var(--info); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  button { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+  .btn { background: var(--brand); color: #fff; border: 1px solid var(--brand); }
+  .btn:hover { background: #173D4A; }
+  .btn-ghost { background: #fff; color: var(--brand); border: 1px solid #C4D3DA; }
+  .btn-small { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  h2 { margin: 0 0 12px; font-size: 18px; }
+  .goal { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .goal .msg { flex: 1 1 380px; }
+  .goal .msg strong { font-size: 20px; display: block; }
+  .goal .bar-wrap { flex: 1 1 280px; }
+  .bar { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; display: flex; }
+  .bar > span { display: block; height: 100%; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .kpi .label { font-size: 13px; color: var(--muted); }
+  .kpi .value { font-size: 30px; font-weight: 700; margin: 4px 0; }
+  .kpi .hint { font-size: 13px; color: var(--muted); }
+  .kpi.alert { background: var(--warn-bg); border-color: #F0C6AE; }
+  .kpi.alert .label, .kpi.alert .value, .kpi.alert .hint { color: var(--warn); }
+  .cols { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .cols > .main { flex: 999 1 620px; min-width: 0; }
+  .cols > .side { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; min-width: 660px; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #F8FAFB; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+  .small { font-size: 12px; color: var(--muted); font-weight: 400; display: block; }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .sugg { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .sugg .kicker { font-size: 12px; font-weight: 700; color: var(--brand-2); text-transform: uppercase; letter-spacing: .04em; }
+  .sugg .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; }
+  #toast.show { opacity: 1; }
+  dialog { border: none; border-radius: 14px; padding: 0; width: min(460px, 92vw); }
+  dialog::backdrop { background: rgba(20,30,40,.45); }
+  dialog form { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  label { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  input, select { font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid #C4D3DA; border-radius: 8px; min-height: 44px; }
+  .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .error { color: var(--warn); font-size: 13px; min-height: 18px; }
+  footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; font-size: 13px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="title">Community Events Hub</div>
+    <div class="sub">Portfolio demo · fictional organization and data</div>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#events">Events</a>
+    <a href="#suggested">Suggested</a>
+    <a href="#partners">Partners</a>
+    <a href="#budget">Budget</a>
+  </nav>
+  <div class="user"><strong>Jordan Ellis</strong>Outreach liaison · Riverbend Region</div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div><span class="pill note">Demo · sample data</span> <span style="font-size:14px;color:var(--muted)">January · Riverbend Region</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-ghost" id="exportBtn" type="button">Export month (CSV)</button>
+      <button class="btn-ghost" id="resetBtn" type="button">Reset demo</button>
+      <button class="btn" id="newEventBtn" type="button">+ New event</button>
+    </div>
+  </div>
+
+  <section class="card goal" aria-label="Monthly goal">
+    <div class="msg"><strong id="goalMsg"></strong><span id="goalSub" style="color:var(--muted)"></span></div>
+    <div class="bar-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px"><span>Monthly goal</span><span id="goalCount" style="font-weight:600;color:var(--ink)"></span></div>
+      <div class="bar" role="progressbar" aria-label="Events completed toward goal" id="goalBar" aria-valuemin="0"><span id="goalFill" style="background:var(--good)"></span></div>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="This month at a glance">
+    <div class="kpi"><div class="label">Events completed</div><div class="value" id="kCompleted"></div><div class="hint">This month</div></div>
+    <div class="kpi"><div class="label">Upcoming</div><div class="value" id="kUpcoming"></div><div class="hint" id="kNext"></div></div>
+    <div class="kpi"><div class="label">Left to reach goal</div><div class="value" id="kLeft"></div><div class="hint">Goal minus completed and upcoming</div></div>
+    <div class="kpi"><div class="label">Card spend</div><div class="value" id="kSpent"></div><div class="hint" id="kLimit"></div></div>
+    <div class="kpi"><div class="label">Funds left</div><div class="value" id="kFunds" style="color:var(--good)"></div><div class="hint">Resets on the 1st</div></div>
+    <div class="kpi" id="kOverdueCard"><div class="label">Follow-ups overdue</div><div class="value" id="kOverdue"></div><div class="hint">Contacts not yet logged</div></div>
+  </section>
+
+  <div class="cols">
+    <section class="card main" id="events" aria-label="My events" style="padding:0;overflow:hidden">
+      <div style="padding:16px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+        <h2 style="margin:0">My events</h2><span style="font-size:13px;color:var(--muted)">Newest first</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Location</th><th scope="col">Cost</th><th scope="col">Status</th><th scope="col">Follow-up</th></tr></thead>
+          <tbody id="eventRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" aria-label="Action needed" id="actionCard">
+        <h2>Action needed</h2>
+        <div class="list" id="actionList"></div>
+      </section>
+      <section class="card" id="partners" aria-label="Partner follow-ups">
+        <h2>Partner follow-ups</h2>
+        <div class="list" id="partnerList"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card" id="suggested" aria-label="Suggested events">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:12px">
+      <h2 style="margin:0">Suggested events near your locations</h2>
+      <span style="font-size:13px;color:var(--muted)">Demo list · in a real build, found from public listings and reviewed before booking</span>
+    </div>
+    <div class="grid3" id="suggList"></div>
+  </section>
+
+  <section class="card" id="budget" aria-label="Budget">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:12px">
+      <h2 style="margin:0">January budget</h2><span style="font-size:13px;color:var(--muted)" id="budgetNote"></span>
+    </div>
+    <div class="bar" style="height:14px"><span id="bSpent" style="background:var(--brand)"></span><span id="bCommitted" style="background:var(--brand-2)"></span></div>
+    <div class="legend">
+      <span><i style="background:var(--brand)"></i><span id="lSpent"></span></span>
+      <span><i style="background:var(--brand-2)"></i><span id="lCommitted"></span></span>
+      <span><i style="background:var(--line);border:1px solid #C4D3DA"></i><span id="lLeft"></span></span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Portfolio demo by Renae Bennett, built with Claude (Anthropic) as development collaborator. All organizations, people, locations and figures are fictional. Data lives only in this page and resets on reload.
+</footer>
+
+<dialog id="eventDialog" aria-labelledby="dlgTitle">
+  <form id="eventForm" method="dialog" novalidate>
+    <h2 id="dlgTitle" style="margin:0">New event</h2>
+    <label>Event name<input id="fName" required maxlength="80"></label>
+    <label>Date<input id="fDate" type="date" required min="2027-01-01" max="2027-01-31"></label>
+    <label>Location<select id="fLoc"><option>Northgate</option><option>Eastside</option><option>Lakeview</option></select></label>
+    <label>Estimated cost (USD)<input id="fCost" type="number" min="0" step="1" value="0" required></label>
+    <div class="error" id="fError" role="alert"></div>
+    <div class="form-actions">
+      <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button>
+      <button type="submit" class="btn" id="saveBtn">Add event</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var TODAY = "2027-01-15";      // fixed demo date so the page behaves the same every time
+  var GOAL = 10, LIMIT = 750, MAX_REMINDERS = 3;
+
+  function seed() {
+    return {
+      events: [
+        { id: 1, date: "2027-01-06", name: "Lunch & Learn", note: "Partner restaurant", loc: "Lakeview", cost: 225, logged: true, reminders: 0 },
+        { id: 2, date: "2027-01-08", name: "Heart Health Chat", note: "Senior center", loc: "Northgate", cost: 60, logged: true, reminders: 0 },
+        { id: 3, date: "2027-01-12", name: "Frauds & Scams 101", note: "Library talk", loc: "Eastside", cost: 85, logged: false, reminders: 2 },
+        { id: 4, date: "2027-01-16", name: "Community 5K", note: "Vendor table", loc: "Northgate", cost: 150, logged: false, reminders: 0 },
+        { id: 5, date: "2027-01-28", name: "Senior Lifestyle Expo", note: "Convention hall", loc: "Eastside", cost: 0, logged: false, reminders: 0 }
+      ],
+      priorCompleted: 4,   // earlier January events not shown in the table
+      suggestions: [
+        { id: 101, date: "2027-01-23", kicker: "Health fair", name: "Neighborhood Wellness Fair", where: "2.1 mi from Northgate" },
+        { id: 102, date: "2027-01-26", kicker: "Speaker slot", name: "Church senior luncheon", where: "0.8 mi from Eastside" },
+        { id: 103, date: "2027-01-30", kicker: "Expo", name: "Employer benefits fair", where: "4.5 mi from Lakeview" }
+      ],
+      partners: [
+        { id: 201, name: "Church health ministry", detail: "Emailed 2 days ago · no reply", action: "Follow up" },
+        { id: 202, name: "Senior center director", detail: "Call back requested · due today", action: "Log call" },
+        { id: 203, name: "Library programs team", detail: "New contact from the asset map", action: "Reach out" }
+      ],
+      nextId: 300
+    };
+  }
+
+  var state = seed();
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+  var fmtDate = function (iso) {
+    var d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  };
+  var isPast = function (e) { return e.date < TODAY; };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  function totals() {
+    var past = state.events.filter(isPast), future = state.events.filter(function (e) { return !isPast(e); });
+    var completed = state.priorCompleted + past.length;
+    var spent = past.reduce(function (s, e) { return s + e.cost; }, 0);
+    var committed = future.reduce(function (s, e) { return s + e.cost; }, 0);
+    var overdue = past.filter(function (e) { return !e.logged; });
+    future.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    return { completed: completed, upcoming: future.length, next: future[0], spent: spent, committed: committed, overdue: overdue };
+  }
+
+  function render() {
+    var t = totals();
+    var left = Math.max(0, GOAL - t.completed - t.upcoming);
+    var remaining = LIMIT - t.spent - t.committed;
+
+    $("goalMsg").textContent = t.completed >= GOAL
+      ? "Goal reached, Jordan. " + t.completed + " events completed this month."
+      : "Keep going, Jordan. You've completed " + t.completed + " of your " + GOAL + " events this month.";
+    $("goalSub").textContent = left === 0 ? "Your calendar covers the rest of your goal." : left + " more to plan to hit your goal.";
+    $("goalCount").textContent = t.completed + " / " + GOAL + " events";
+    $("goalFill").style.width = Math.min(100, t.completed / GOAL * 100) + "%";
+    $("goalBar").setAttribute("aria-valuemax", GOAL); $("goalBar").setAttribute("aria-valuenow", t.completed);
+
+    $("kCompleted").textContent = t.completed;
+    $("kUpcoming").textContent = t.upcoming;
+    $("kNext").textContent = t.next ? "Next: " + fmtDate(t.next.date) : "Nothing scheduled";
+    $("kLeft").textContent = left;
+    $("kSpent").textContent = money(t.spent);
+    $("kLimit").textContent = "of " + money(LIMIT) + " monthly limit";
+    $("kFunds").textContent = money(LIMIT - t.spent);
+    $("kOverdue").textContent = t.overdue.length;
+    $("kOverdueCard").classList.toggle("alert", t.overdue.length > 0);
+
+    // Events table, newest first
+    var rows = state.events.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (e) {
+      var status = isPast(e) ? '<span class="pill good">Completed</span>' : '<span class="pill info">Upcoming</span>';
+      var follow = !isPast(e) ? '<span class="small" style="font-size:13px">After event</span>'
+        : e.logged ? '<span class="pill good">Logged</span>'
+        : '<span class="pill warn">Overdue · reminder ' + e.reminders + ' of ' + MAX_REMINDERS + '</span>';
+      return '<tr data-id="' + e.id + '"><td>' + fmtDate(e.date) + '</td><th scope="row">' + esc(e.name) +
+        '<span class="small">' + esc(e.note) + '</span></th><td>' + esc(e.loc) + '</td><td>' + money(e.cost) +
+        '</td><td>' + status + '</td><td>' + follow + '</td></tr>';
+    });
+    $("eventRows").innerHTML = rows.join("");
+
+    // Action needed
+    $("actionList").innerHTML = t.overdue.length ? t.overdue.map(function (e) {
+      var escalated = e.reminders >= MAX_REMINDERS;
+      return '<div class="row"><div><strong style="font-size:15px">Log contacts for ' + esc(e.name) + '</strong>' +
+        '<span class="small" style="font-size:13px">Ended ' + fmtDate(e.date) + ' · reminder ' + e.reminders + ' of ' + MAX_REMINDERS +
+        (escalated ? ' · <b style="color:var(--warn)">coordinator notified</b>' : '') + '</span>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        '<button class="btn btn-small" data-act="log" data-id="' + e.id + '">Mark contacts logged</button>' +
+        (escalated ? '' : '<button class="btn-ghost btn-small" data-act="remind" data-id="' + e.id + '">Send next reminder (demo)</button>') +
+        '</div></div></div>';
+    }).join("") : '<p class="empty">You are all caught up.</p>';
+
+    // Partners
+    $("partnerList").innerHTML = state.partners.length ? state.partners.map(function (p) {
+      return '<div class="row"><div><strong style="font-size:14px">' + esc(p.name) + '</strong><span class="small" style="font-size:13px">' +
+        esc(p.detail) + '</span></div><button class="btn-ghost btn-small" data-act="partner" data-id="' + p.id + '">' + esc(p.action) + '</button></div>';
+    }).join("") : '<p class="empty">No follow-ups due.</p>';
+
+    // Suggestions
+    $("suggList").innerHTML = state.suggestions.length ? state.suggestions.map(function (s) {
+      return '<div class="sugg"><div class="kicker">' + esc(s.kicker) + ' · ' + fmtDate(s.date) + '</div>' +
+        '<div style="font-size:16px;font-weight:600">' + esc(s.name) + '</div><div style="font-size:13px;color:var(--muted)">' + esc(s.where) + '</div>' +
+        '<div class="actions"><button class="btn btn-small" data-act="add" data-id="' + s.id + '">Add to my calendar</button>' +
+        '<button class="btn-ghost btn-small" data-act="dismiss" data-id="' + s.id + '">Not for me</button></div></div>';
+    }).join("") : '<p class="empty">No new suggestions. Check back next week.</p>';
+
+    // Budget
+    var pct = function (n) { return Math.max(0, Math.min(100, n / LIMIT * 100)) + "%"; };
+    $("bSpent").style.width = pct(t.spent);
+    $("bCommitted").style.width = pct(Math.min(t.committed, LIMIT - t.spent));
+    $("lSpent").textContent = "Spent on completed events · " + money(t.spent);
+    $("lCommitted").textContent = "Committed to upcoming · " + money(t.committed);
+    $("lLeft").textContent = remaining >= 0 ? "Remaining · " + money(remaining) : "Over limit by " + money(-remaining) + " · needs approval";
+    $("budgetNote").textContent = "Card limit " + money(LIMIT) + " a month";
+  }
+
+  function findById(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-act]"); if (!b) return;
+    var id = Number(b.getAttribute("data-id")), act = b.getAttribute("data-act");
+    if (act === "log") { var e = findById(state.events, id); e.logged = true; toast("Contacts logged for " + e.name + ". Reminders stopped."); }
+    if (act === "remind") {
+      var e2 = findById(state.events, id); e2.reminders = Math.min(MAX_REMINDERS, e2.reminders + 1);
+      toast(e2.reminders >= MAX_REMINDERS ? "Reminder 3 sent. Coordinator notified (demo)." : "Reminder " + e2.reminders + " sent (demo).");
+    }
+    if (act === "partner") { var p = findById(state.partners, id); state.partners = state.partners.filter(function (x) { return x.id !== id; }); toast(p.action + ": " + p.name + " marked done."); }
+    if (act === "add" || act === "dismiss") {
+      var s = findById(state.suggestions, id); state.suggestions = state.suggestions.filter(function (x) { return x.id !== id; });
+      if (act === "add") {
+        state.events.push({ id: state.nextId++, date: s.date, name: s.name, note: s.kicker, loc: s.where.split(" from ")[1] || "TBD", cost: 0, logged: false, reminders: 0 });
+        toast(s.name + " added to your calendar.");
+      } else { toast("Suggestion dismissed."); }
+    }
+    render();
+  });
+
+  // New event dialog
+  var dlg = $("eventDialog");
+  $("newEventBtn").addEventListener("click", function () {
+    $("eventForm").reset(); $("fCost").value = "0"; $("fError").textContent = "";
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    $("fName").focus();
+  });
+  $("cancelBtn").addEventListener("click", function () { dlg.close(); });
+  $("eventForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = $("fName").value.trim(), date = $("fDate").value, cost = Number($("fCost").value);
+    if (!name) { $("fError").textContent = "Enter an event name."; return; }
+    if (!date || date < "2027-01-01" || date > "2027-01-31") { $("fError").textContent = "Pick a date in January 2027."; return; }
+    if (!isFinite(cost) || cost < 0) { $("fError").textContent = "Cost must be zero or more."; return; }
+    var t = totals(), over = t.spent + t.committed + cost > LIMIT;
+    state.events.push({ id: state.nextId++, date: date, name: name, note: "Added by you", loc: $("fLoc").value, cost: cost, logged: false, reminders: 0 });
+    dlg.close(); render();
+    toast(over ? name + " added. This puts you over your limit, so it needs approval." : name + " added.");
+  });
+
+  // CSV export
+  $("exportBtn").addEventListener("click", function () {
+    var lines = [["Date", "Event", "Location", "Cost", "Status", "Contacts logged"].join(",")];
+    state.events.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) {
+      var cells = [e.date, e.name, e.loc, e.cost, isPast(e) ? "Completed" : "Upcoming", isPast(e) ? (e.logged ? "Yes" : "No") : "n/a"];
+      lines.push(cells.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","));
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "events-january-demo.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("CSV downloaded.");
+  });
+
+  $("resetBtn").addEventListener("click", function () { state = seed(); render(); toast("Demo reset."); });
+
+  render();
+})();
+</script>
+</body>
+</html>
